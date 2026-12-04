@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Video Downloader by AJN</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0E0F13">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="AJN Videos">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" href="/app/icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta property="og:title" content="Video Downloader by AJN">
+<meta property="og:description" content="Paste a link, pick the quality, save the video to your phone.">
+<meta property="og:image" content="https://ajnsapp.izonemax.com/app/icon.png">
+<style>
+  :root { --bg:#0E0F13; --card:#181A21; --line:#262935; --text:#F2F3F7; --dim:#8C90A0; --accent:#FF3D57; --ok:#2FD08A; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { margin:0; background:var(--bg); color:var(--text);
+    font-family:-apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, Segoe UI, Roboto, sans-serif; }
+  main { max-width:560px; margin:0 auto;
+    padding:calc(18px + env(safe-area-inset-top)) 18px calc(40px + env(safe-area-inset-bottom)); }
+  h1 { font-size:26px; font-weight:800; margin:6px 0 2px; }
+  h1 span { color:var(--accent); }
+  .sub { color:var(--dim); font-size:12px; margin-bottom:20px; }
+  .field { position:relative; }
+  input { width:100%; background:var(--card); border:1px solid var(--line); border-radius:12px; color:var(--text);
+    padding:14px 42px 14px 14px; font-size:16px; outline:none; }
+  input:focus { border-color:#3a3e4d; }
+  .clear { position:absolute; right:10px; top:50%; transform:translateY(-50%); background:none; border:0; color:var(--dim);
+    font-size:18px; padding:6px; display:none; }
+  .row { display:flex; gap:10px; margin-top:10px; }
+  button.btn { flex:1; border:0; border-radius:12px; padding:14px; font-size:15px; font-weight:700; color:#fff;
+    background:var(--accent); }
+  button.btn.secondary { background:var(--card); border:1px solid var(--line); }
+  button.btn:disabled { opacity:.4; }
+  /* Shimmer buttons (Magic UI style): a light band sweeps across the red buttons,
+     with a soft glow and a springy press. */
+  button.btn { position:relative; overflow:hidden; isolation:isolate;
+    transition:transform .18s cubic-bezier(.3,.7,.4,1.5), box-shadow .3s, opacity .2s; }
+  button.btn:not(.secondary) { box-shadow:inset 0 0 0 1px #ff7a8c66, 0 8px 24px -10px #FF3D57cc; }
+  button.btn:not(.secondary)::after { content:""; position:absolute; top:0; bottom:0; left:-60%; width:45%;
+    background:linear-gradient(100deg, transparent, rgba(255,255,255,.42), transparent);
+    transform:skewX(-20deg); animation:shimmer 2.8s ease-in-out infinite; z-index:-1; pointer-events:none; }
+  button.btn:disabled::after { display:none; }
+  button.btn:active:not(:disabled) { transform:scale(.95); }
+  @keyframes shimmer { 0% { left:-60%; } 55%, 100% { left:130%; } }
+  @media (prefers-reduced-motion: reduce) { button.btn::after { animation:none; display:none; } }
+  .center { text-align:center; padding:30px; color:var(--dim); font-size:13px; }
+  .spinner { width:34px; height:34px; border:3px solid var(--line); border-top-color:var(--accent); border-radius:50%;
+    margin:0 auto 10px; animation:spin .8s linear infinite; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:16px; margin-top:20px; overflow:hidden; }
+  .thumb { width:100%; aspect-ratio:16/9; object-fit:cover; background:#000; display:block; }
+  .body { padding:14px; }
+  .title { font-size:17px; font-weight:700; margin-bottom:4px; display:-webkit-box; -webkit-line-clamp:3;
+    -webkit-box-orient:vertical; overflow:hidden; }
+  .meta { color:var(--dim); font-size:13px; }
+  .section { font-weight:700; font-size:14px; margin:16px 0 10px; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; }
+  .chip { border:1px solid var(--line); border-radius:10px; padding:8px 12px; background:none; color:var(--dim);
+    font-weight:600; font-size:14px; text-align:left; }
+  .chip small { display:block; font-size:11px; font-weight:400; margin-top:2px; }
+  .chip.active { border-color:var(--accent); background:#FF3D5726; color:#fff; }
+  .bar { height:8px; background:var(--line); border-radius:4px; overflow:hidden; margin-top:6px; }
+  .bar div { height:8px; width:3%; background:var(--accent); transition:width .3s; }
+  .status { color:var(--dim); font-size:13px; margin:14px 0; }
+  .done { background:#2FD08A1A; color:var(--ok); border-radius:10px; padding:12px; font-weight:700; margin-bottom:12px; }
+  .hint { color:var(--dim); font-size:12px; margin-top:8px; line-height:1.5; }
+  a.link { color:var(--dim); font-size:13px; display:block; text-align:center; margin-top:12px; }
+  .install { margin-top:26px; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px;
+    font-size:13px; color:#C9CCD6; line-height:1.6; display:none; }
+  .install b { color:#fff; }
+  .install button { float:right; background:none; border:0; color:var(--dim); font-size:16px; }
+  .sc { margin-top:26px; background:var(--card); border:1px solid var(--line); border-radius:14px; }
+  .sc summary { padding:14px; font-weight:700; font-size:15px; list-style:none; cursor:pointer; }
+  .sc summary::-webkit-details-marker { display:none; }
+  .sc summary span { color:var(--dim); font-weight:400; font-size:12px; display:block; margin-top:2px; }
+  .sc ol { margin:0; padding:0 16px 16px 34px; font-size:13px; color:#C9CCD6; line-height:1.65; }
+  .sc b { color:#fff; }
+  .sc code { background:#0E0F13; border:1px solid var(--line); border-radius:6px; padding:1px 5px; font-size:12px; }
+  .sc .copy { display:block; width:100%; margin:8px 0 4px; }
+  .history { margin-top:26px; }
+  .history div { padding:10px 0; border-bottom:1px solid var(--line); }
+  .history .t { font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .history .m { color:var(--dim); font-size:12px; }
+  .footer { color:var(--dim); font-size:11px; text-align:center; margin-top:30px; }
+  .gridhead { display:flex; justify-content:space-between; align-items:center; margin:16px 0 10px; }
+  .gridhead b { font-size:14px; }
+  .gridhead button { background:none; border:0; color:var(--accent); font-weight:700; font-size:14px; }
+  .grid { display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; }
+  .tile { position:relative; aspect-ratio:1; border-radius:10px; overflow:hidden; border:2px solid transparent;
+    opacity:.45; background:#000; padding:0; }
+  .tile.on { border-color:var(--accent); opacity:1; }
+  .tile img { width:100%; height:100%; object-fit:cover; display:block; }
+  .tile .v { position:absolute; left:6px; bottom:5px; background:#000a; color:#fff; font-size:11px; font-weight:700;
+    padding:1px 5px; border-radius:4px; }
+  .tile .ck { position:absolute; top:6px; right:6px; width:22px; height:22px; border-radius:11px; border:2px solid #fff;
+    background:#0006; color:#fff; font-size:12px; font-weight:800; line-height:18px; text-align:center; }
+  .tile.on .ck { background:var(--accent); border-color:var(--accent); }
+  .tile .film { color:#fff; font-size:26px; display:flex; align-items:center; justify-content:center; height:100%; }
+  .hidden { display:none !important; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Video Downloader <span>by AJN</span></h1>
+  <div class="sub">Videos &amp; photos · YouTube · Instagram · TikTok · Facebook · X · any website</div>
+
+  <div class="field">
+    <input id="link" type="url" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false"
+           placeholder="Paste a video, photo or page link" enterkeyhint="go">
+    <button class="clear" id="clear" aria-label="Clear">✕</button>
+  </div>
+  <div class="row">
+    <button class="btn secondary" id="paste">Paste</button>
+    <button class="btn" id="get" disabled>Get</button>
+  </div>
+
+  <div class="center hidden" id="loading"><div class="spinner"></div>Looking for videos and photos…</div>
+
+  <div class="card hidden" id="card">
+    <img class="thumb" id="thumb" alt="">
+    <div class="body">
+      <div class="title" id="title"></div>
+      <div class="meta" id="meta"></div>
+      <div id="gridBox" class="hidden">
+        <div class="gridhead"><b id="pickCount"></b><button id="pickAll"></button></div>
+        <div class="grid" id="grid"></div>
+      </div>
+      <div class="section" id="chipsTitle">Quality</div>
+      <div class="chips" id="chips"></div>
+      <div id="progress" class="hidden">
+        <div class="status" id="status"></div>
+        <div class="bar"><div id="fill"></div></div>
+        <div style="height:14px"></div>
+      </div>
+      <div class="done hidden" id="done"></div>
+      <button class="btn" id="download" style="width:100%">Download</button>
+      <button class="btn hidden" id="save" style="width:100%">Save video</button>
+      <div class="hint hidden" id="saveHint"></div>
+      <a class="link hidden" id="fileLink" target="_blank" rel="noopener">Problems? Open the file directly</a>
+    </div>
+  </div>
+
+  <div class="install" id="install">
+    <button id="installClose" aria-label="Close">✕</button>
+    <b>Add to your Home Screen</b><br>
+    Tap Safari's <b>Share</b> button (the square with an arrow), then <b>Add to Home Screen</b>.
+    It opens like an app, with the AJN icon.
+  </div>
+
+  <details class="sc" id="shortcut">
+    <summary>⚡ Save straight to Photos (iPhone Shortcut)
+      <span>One-time setup, about 2 minutes. Then: Instagram/YouTube/TikTok → Share → AJN Save → done.</span></summary>
+    <ol>
+      <li>Tap <button class="btn copy" id="copySc">Copy Shortcut link</button></li>
+      <li>Open the <b>Shortcuts</b> app → <b>+</b> (new shortcut) → name it <b>AJN Save</b>.</li>
+      <li>Add action <b>URL Encode</b>. Tap its blue text and choose <b>Shortcut Input</b>.</li>
+      <li>Add action <b>Get Contents of URL</b>. Tap the URL field, <b>paste</b> the copied link, then right after it
+          (no space) insert the variable <b>URL Encoded Text</b>.</li>
+      <li>Add action <b>Save to Photo Album</b> (album: Recents).</li>
+      <li>Tap the <b>ⓘ</b> / settings at the bottom → turn on <b>Show in Share Sheet</b>. Set it to receive
+          <b>URLs</b> and <b>Text</b>, and "If there's no input" → <b>Get Clipboard</b>.</li>
+      <li>Done. In any app tap <b>Share → AJN Save</b> (first time, tap <b>Allow</b> twice). Or copy a link and run
+          the shortcut from the home screen.</li>
+    </ol>
+    <ol start="8" style="padding-top:0">
+      <li style="color:var(--dim)">Best for reels and short videos. Long videos can take too long for a Shortcut; use the
+          web app above for those.</li>
+    </ol>
+  </details>
+
+  <div class="history hidden" id="historyBox">
+    <div class="section" style="border:0;padding:0">Recent downloads</div>
+    <div id="history" style="border:0;padding:0"></div>
+  </div>
+
+  <div class="footer">Only download videos and photos you own or have permission to save.</div>
+</main>
+
+<script>
+const API_KEY = "__API_KEY__";
+const $ = (id) => document.getElementById(id);
+const headers = { "Content-Type": "application/json", "X-API-Key": API_KEY };
+let info = null, option = null, files = [], fileUrl = "", busy = false, picked = [];
+
+function fmtBytes(n) {
+  if (!n) return "";
+  const u = ["B", "KB", "MB", "GB"]; let i = 0;
+  while (n >= 1024 && i < u.length - 1) { n /= 1024; i++; }
+  return n.toFixed(i >= 2 ? 1 : 0) + " " + u[i];
+}
+function fmtDur(s) {
+  if (!s) return "";
+  s = Math.round(s); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), sec = s % 60;
+  return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(sec).padStart(2, "0");
+}
+async function api(path, opts = {}) {
+  let res;
+  try { res = await fetch(path, { ...opts, headers }); }
+  catch { throw new Error("Can't reach the server. Is the PC on?"); }
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(body.detail || "Server error " + res.status);
+  return body;
+}
+// Photo previews come from the server as "/api/thumb?...": add the key.
+const imgUrl = (u) => (u && u.startsWith("/") ? u + "&key=" + encodeURIComponent(API_KEY) : u || "");
+function show(el, on = true) { $(el).classList.toggle("hidden", !on); }
+function setBusy(b) {
+  busy = b;
+  $("link").disabled = b; $("paste").disabled = b; $("get").disabled = b || !$("link").value.trim();
+  document.querySelectorAll(".chip").forEach((c) => (c.disabled = b));
+}
+function updateInput() {
+  $("clear").style.display = $("link").value ? "block" : "none";
+  $("get").disabled = busy || !$("link").value.trim();
+}
+
+$("link").addEventListener("input", updateInput);
+$("link").addEventListener("keydown", (e) => { if (e.key === "Enter") getInfo(); });
+$("clear").onclick = () => { $("link").value = ""; updateInput(); reset(); $("link").focus(); };
+$("paste").onclick = async () => {
+  try {
+    const t = (await navigator.clipboard.readText()).trim();
+    if (t) { $("link").value = t; updateInput(); getInfo(); }
+  } catch { $("link").focus(); alert("Long-press the box and tap Paste."); }
+};
+$("get").onclick = () => getInfo();
+
+function reset() {
+  info = option = null; picked = []; show("card", false); show("loading", false); resetDownloadUi();
+}
+const multi = () => !!(info && info.media && info.media.length > 1 && option && option.id === "media");
+function resetDownloadUi() {
+  files = []; show("progress", false); show("done", false); show("save", false); show("saveHint", false);
+  show("fileLink", false); show("download", true);
+  $("download").textContent = multi() ? "Download " + picked.length + " selected"
+                            : option ? "Download " + option.label : "Download";
+  $("download").disabled = multi() && !picked.length;
+}
+function renderGrid() {
+  const media = (info && info.media) || [];
+  show("gridBox", media.length > 1);
+  if (media.length < 2) return;
+  $("pickCount").textContent = picked.length + " of " + media.length + " selected";
+  $("pickAll").textContent = picked.length === media.length ? "Select none" : "Select all";
+  const g = $("grid"); g.innerHTML = "";
+  for (const m of media) {
+    const b = document.createElement("button");
+    b.className = "tile" + (picked.includes(m.i) ? " on" : "");
+    if (m.thumb) { const im = document.createElement("img"); im.src = imgUrl(m.thumb); im.loading = "lazy"; im.referrerPolicy = "no-referrer"; b.appendChild(im); }
+    else { const f = document.createElement("div"); f.className = "film"; f.textContent = "🎬"; b.appendChild(f); }
+    if (m.kind === "video") { const v = document.createElement("span"); v.className = "v"; v.textContent = "▶ video"; b.appendChild(v); }
+    const ck = document.createElement("span"); ck.className = "ck"; ck.textContent = picked.includes(m.i) ? "✓" : ""; b.appendChild(ck);
+    b.onclick = () => {
+      if (busy) return;
+      picked = picked.includes(m.i) ? picked.filter((x) => x !== m.i) : [...picked, m.i].sort((a, b) => a - b);
+      renderGrid(); resetDownloadUi();
+    };
+    g.appendChild(b);
+  }
+}
+$("pickAll").onclick = () => {
+  if (busy || !info) return;
+  picked = picked.length === info.media.length ? [] : info.media.map((m) => m.i);
+  renderGrid(); resetDownloadUi();
+};
+
+async function getInfo() {
+  const url = $("link").value.trim();
+  if (!url || busy) return;
+  reset(); show("loading"); setBusy(true);
+  try {
+    info = await api("/api/resolve", { method: "POST", body: JSON.stringify({ url }) });
+    const isMedia = info.options[0] && info.options[0].id === "media";
+    $("thumb").referrerPolicy = "no-referrer";
+    $("thumb").src = imgUrl(info.thumbnail); $("thumb").classList.toggle("hidden", !info.thumbnail);
+    $("thumb").style.objectFit = isMedia ? "contain" : "cover";
+    $("title").textContent = info.title;
+    $("meta").textContent = [info.site, info.uploader, fmtDur(info.duration)].filter(Boolean).join("  ·  ");
+    $("chipsTitle").textContent = isMedia ? "Download" : "Quality";
+    option = info.options.find((o) => o.kind === "video" && (o.p ?? o.height ?? 0) <= 1080) || info.options[0] || null;
+    picked = (info.media || []).map((m) => m.i);
+    renderGrid(); renderChips(); resetDownloadUi(); show("card");
+    // Photo grids: the button says how many are picked, so no chip row.
+    const grid = (info.media || []).length > 1;
+    show("chips", !grid); show("chipsTitle", !grid);
+  } catch (e) { alert("Nothing to download\n\n" + e.message); }
+  finally { show("loading", false); setBusy(false); }
+}
+function renderChips() {
+  const box = $("chips"); box.innerHTML = "";
+  for (const o of info.options) {
+    const b = document.createElement("button");
+    b.className = "chip" + (option && o.id === option.id ? " active" : "");
+    b.innerHTML = o.label + (o.filesize ? "<small>" + fmtBytes(o.filesize) + "</small>" : "");
+    b.onclick = () => { if (busy) return; option = o; renderChips(); resetDownloadUi(); };
+    box.appendChild(b);
+  }
+}
+function progress(text, pct) {
+  show("progress"); $("status").textContent = text; $("fill").style.width = Math.max(3, pct) + "%";
+}
+
+$("download").onclick = async () => {
+  if (!info || !option || busy) return;
+  setBusy(true); show("download", false); show("done", false);
+  try {
+    progress("Preparing…", 0);
+    const pick = multi() && picked.length < info.media.length ? picked : null;
+    let job = await api("/api/jobs", { method: "POST", body: JSON.stringify({ url: info.url, option: option.id, pick, ios: isIOS }) });
+    while (job.status === "queued" || job.status === "running") {
+      await new Promise((r) => setTimeout(r, 1000));
+      job = await api("/api/jobs/" + job.id);
+      progress(job.stage === "converting" ? "Converting for iPhone Photos… " + Math.round(job.progress || 0) + "%"
+               : job.stage === "processing" ? "Merging video and audio…"
+               : job.items > 1 ? "Fetching " + (job.item || 1) + " of " + job.items + "…"
+               : "Fetching from " + (info.site || "site") + "… " + Math.round(job.progress || 0) + "%", job.progress || 0);
+    }
+    if (job.status === "error") throw new Error(job.error || "Download failed on the server");
+
+    const list = (job.files && job.files.length) ? job.files
+      : [{ name: job.filename || "video.mp4", mime: option.kind === "audio" ? "audio/mp4" : "video/mp4", kind: option.kind }];
+    fileUrl = "/api/jobs/" + job.id + "/file?i=0&key=" + encodeURIComponent(API_KEY);
+    $("fileLink").href = fileUrl;
+
+    // Pull the files into the page so the iPhone share sheet can offer "Save Video / Save N Images".
+    for (let i = 0; i < list.length; i++) {
+      const f = list[i];
+      const res = await fetch("/api/jobs/" + job.id + "/file?i=" + i + "&key=" + encodeURIComponent(API_KEY));
+      if (!res.ok) throw new Error("Transfer failed (" + res.status + ")");
+      const total = Number(res.headers.get("Content-Length")) || f.size || 0;
+      const reader = res.body.getReader(); const parts = []; let got = 0;
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        parts.push(value); got += value.length;
+        const each = total ? got / total : 0.5;
+        progress("Downloading to phone… " + (list.length > 1 ? (i + 1) + " of " + list.length
+                 : total ? Math.round(each * 100) + "%" : fmtBytes(got)), (i + each) / list.length * 100);
+      }
+      files.push(new File(parts, f.name, { type: f.mime || res.headers.get("Content-Type") || "application/octet-stream" }));
+    }
+    show("progress", false);
+    const nImg = list.filter((f) => f.kind === "image").length, nVid = list.length - nImg;
+    const what = list.length === 1 ? (nImg ? "photo" : option.kind === "audio" ? "audio" : "video")
+      : [nImg && nImg + " photo" + (nImg > 1 ? "s" : ""), nVid && nVid + " video" + (nVid > 1 ? "s" : "")].filter(Boolean).join(" + ");
+    $("done").textContent = "✓ Ready: " + what + " · " + fmtBytes(files.reduce((s, f) => s + f.size, 0));
+    $("save").textContent = list.length > 1 ? "Save all " + list.length : nImg ? "Save photo" : "Save video";
+    $("saveHint").innerHTML = "Tap <b>" + $("save").textContent + "</b>, then choose <b>" +
+      (list.length > 1 ? "Save " + list.length + " Items" : nImg ? "Save Image" : "Save Video") +
+      "</b> (Photos) or <b>Save to Files</b>.";
+    show("done"); show("save"); show("saveHint"); show("fileLink", list.length === 1);
+    addHistory(list.length > 1 ? list.length + " items" : nImg ? "Photo" : option.label);
+  } catch (e) {
+    show("progress", false); show("download");
+    alert("Download failed\n\n" + e.message);
+  } finally { setBusy(false); }
+};
+
+$("save").onclick = async () => {
+  if (!files.length) return;
+  if (navigator.canShare && navigator.canShare({ files })) {
+    try { await navigator.share({ files }); return; }
+    catch (e) { if (e.name === "AbortError") return; }
+  }
+  // Fallback (desktop or no share sheet): normal file downloads.
+  for (const f of files) {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+    await new Promise((r) => setTimeout(r, 300));
+  }
+};
+
+function loadHistory() { try { return JSON.parse(localStorage.getItem("history") || "[]"); } catch { return []; } }
+function addHistory(label) {
+  const h = [{ title: info.title, site: info.site, label, at: Date.now() }, ...loadHistory()].slice(0, 30);
+  localStorage.setItem("history", JSON.stringify(h)); renderHistory();
+}
+function renderHistory() {
+  const h = loadHistory(); show("historyBox", h.length > 0);
+  $("history").innerHTML = "";
+  for (const it of h) {
+    const d = document.createElement("div");
+    const t = document.createElement("div"); t.className = "t"; t.textContent = it.title;
+    const m = document.createElement("div"); m.className = "m";
+    m.textContent = [it.site, it.label, new Date(it.at).toLocaleDateString()].filter(Boolean).join(" · ");
+    d.append(t, m); $("history").appendChild(d);
+  }
+}
+
+// "Add to Home Screen" tip on iPhone/iPad Safari when not already installed.
+const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const standalone = window.navigator.standalone || matchMedia("(display-mode: standalone)").matches;
+if (isIOS && !standalone && !localStorage.getItem("installTipClosed")) show("install");
+$("installClose").onclick = () => { localStorage.setItem("installTipClosed", "1"); show("install", false); };
+
+// Shared links: ajnsapp.izonemax.com/?url=<video link> fills the box.
+const shared = new URLSearchParams(location.search).get("url");
+if (shared) { $("link").value = shared; updateInput(); getInfo(); }
+
+// Shortcut setup: copy the one-step link (the key is filled in by the server).
+$("copySc").onclick = async () => {
+  const link = location.origin + "/api/quick?key=" + encodeURIComponent(API_KEY) + "&url=";
+  try { await navigator.clipboard.writeText(link); $("copySc").textContent = "✓ Copied"; }
+  catch { prompt("Copy this link:", link); }
+  setTimeout(() => ($("copySc").textContent = "Copy Shortcut link"), 2500);
+};
+renderHistory(); updateInput();
+</script>
+</body>
+</html>

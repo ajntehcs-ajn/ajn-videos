@@ -1,0 +1,8 @@
+# Copy to config.yml (gitignored) and fill in your tunnel id + credentials path.
+# Create the tunnel with:  cloudflared tunnel create <name>
+tunnel: <TUNNEL-ID>
+credentials-file: C:\path\to\video-downloader\server\tunnel\<TUNNEL-ID>.json
+ingress:
+  - hostname: your-subdomain.example.com
+    service: http://localhost:8000
+  - service: http_status:404
